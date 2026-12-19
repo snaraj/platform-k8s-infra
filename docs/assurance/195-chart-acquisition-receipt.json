@@ -1,6 +1,6 @@
 {
   "chartLayerMediaType": "application/vnd.cncf.helm.chart.content.v1.tar+gzip",
-  "capturedDate": "2026-11-11",
+  "capturedDate": "2026-12-19",
   "records": {
     "hospedajedonlolo-com": {
       "arm64Digest": "sha256:6b20bd2f308d8f5408f8f411c04d9c8f8ee49b8d9e3b537f4bdc85742b365b2a",
@@ -16,17 +16,17 @@
       "workloadImage": "ghcr.io/snaraj/hospedajedonlolo-com:v0.1.7@sha256:877a28bffb5ad1a2d4781be27f083771716bcacdada697e0fdcc31bd1088d2df"
     },
     "lidersea-com": {
-      "arm64Digest": "sha256:c88b8b8e86e2dc4da10f397ac642264f3f41b6b905d2c10197a3010cc20f9f72",
-      "chart": {"appVersion": "0.1.49", "name": "lidersea-com", "version": "0.1.49"},
-      "chartConfigDigest": "sha256:a74037b6fcc5b20c049a4c338b369006791dda5ef86532a8ebf4f3e5ffd67eb3",
-      "chartLayerDigest": "sha256:8d596221a3357a7f9167cd7f354d46a27eecaf08f4a8b44f055b803c98c94148",
+      "arm64Digest": "sha256:7ca879cb747339d9aed6c244c8349bc205a72293ab481b6a8091d632af5642ee",
+      "chart": {"appVersion": "0.1.50", "name": "lidersea-com", "version": "0.1.50"},
+      "chartConfigDigest": "sha256:d11259727894ef9100ba5a25ac84111da9ccc03dec95a086fd0e91708c3d3917",
+      "chartLayerDigest": "sha256:81a192a383a4d0a4fdfec427e1a523739b653d625c4f547dffb595b818e332ae",
       "chartRepository": "ghcr.io/snaraj/charts/lidersea-com",
-      "chartTag": "0.1.49",
-      "manifestDigest": "sha256:ab47062aa8b182b71dda3ae15c5c0095e2afa22a2994535c38817f26f0f3cb82",
+      "chartTag": "0.1.50",
+      "manifestDigest": "sha256:adc96fe4ce25d0987b661660719d86f13d5c9e1370cdff47c92c0ab3f2e4d8ad",
       "matchingChartLayerCount": 1,
-      "release": {"assetDigest": "sha256:36e93d236bbe0473cd9ba71e09c4f8c976daa089c712232be267f9cdb5e3f3eb", "sourceSha": "a9dde2cb9006a69a2c47e2614b39e4c5ddaac06c"},
+      "release": {"assetDigest": "sha256:8eb67040355d0652f8546044b0b27811e4292621a7200e4c515b53dbbf56c68f", "sourceSha": "90b6a81441d7bc80223c86e909712967d2aa6bb4"},
       "signer": {"issuer": "https://token.actions.githubusercontent.com", "subject": "https://github.com/snaraj/lidersea.com/.github/workflows/release-publisher.yml@refs/heads/main"},
-      "workloadImage": "ghcr.io/snaraj/lidersea-com:v0.1.49@sha256:b164155cc99b35348e3a4abbe4e532ea5d5d2e5d306c8362dc9adc8574a08460"
+      "workloadImage": "ghcr.io/snaraj/lidersea-com:v0.1.50@sha256:35ee5faf0c8c14a7e454a30b1994af0bbf8c2057e1c438138eef1d4d534d054f"
     },
     "naranjo-online": {
       "arm64Digest": "sha256:8b5365800f4ca09773d81f4086ad6e5b0f54a10677baa77fa2480781fb2d32dd",
