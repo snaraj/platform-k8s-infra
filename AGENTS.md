@@ -63,7 +63,9 @@ content alone never proves live reconciliation or workload health.
 `scripts/updates.py propose` may create signed Draft application updates from a
 clean current protected checkout. Its generated commit uses the owner identity
 and the final line `- Application update proposer`. Only chart selection fields
-and the complete acquisition receipt may change. Generated proposals receive
+and the complete acquisition receipt may change. An application listed in that
+script's `HELD` stays at its selected release, for the reason given there, until
+its line is deleted. Generated proposals receive
 independent exact-head review and the same required CI and coordinator Ready
 check as authored changes; there is no machine-proof review exemption. Repair
 helper or fixture defects in a normal authored PR, then regenerate from merged
