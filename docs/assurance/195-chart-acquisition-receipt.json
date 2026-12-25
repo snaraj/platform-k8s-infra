@@ -1,19 +1,19 @@
 {
   "chartLayerMediaType": "application/vnd.cncf.helm.chart.content.v1.tar+gzip",
-  "capturedDate": "2026-11-11",
+  "capturedDate": "2026-12-25",
   "records": {
     "hospedajedonlolo-com": {
-      "arm64Digest": "sha256:6b20bd2f308d8f5408f8f411c04d9c8f8ee49b8d9e3b537f4bdc85742b365b2a",
-      "chart": {"appVersion": "0.1.7", "name": "hospedajedonlolo-com", "version": "0.1.7"},
-      "chartConfigDigest": "sha256:865d2113812c0de01856804983ae1e7e9f94786b5cfe2bf2052b319f59b5e6e8",
-      "chartLayerDigest": "sha256:f12a53f015653fac038f4c04acfba6ce2a4b6c6635a6d6c6a9b00adb5d8e0492",
+      "arm64Digest": "sha256:209d3523330bd2b1098d4339debecedbe626f22f71cf54c3842419cfc082e153",
+      "chart": {"appVersion": "0.1.8", "name": "hospedajedonlolo-com", "version": "0.1.8"},
+      "chartConfigDigest": "sha256:23e059d2e08815d2ed329c1f28c8f38d5a78240b90eb8bd66adcb103fea41939",
+      "chartLayerDigest": "sha256:c438ce89b6ca5d9442517801f6e47196d3d7a2053e0a2308707d2605ab75b162",
       "chartRepository": "ghcr.io/snaraj/charts/hospedajedonlolo-com",
-      "chartTag": "0.1.7",
-      "manifestDigest": "sha256:e35c475612dee68da90ca218eacbb9dea3cf2eab8b8335333700423c9d54398c",
+      "chartTag": "0.1.8",
+      "manifestDigest": "sha256:1cd8ac003b354682904ff2bf219253dbb7c478af5450ddb0606906dd9e967260",
       "matchingChartLayerCount": 1,
-      "release": {"assetDigest": "sha256:6c8aed6d2e2062e1e739a5afd29e75fb092d23ce3eb9b9bed2cc4cdeffc85a51", "sourceSha": "a2eb4d81ba1bb8c12bbc68c0ae05ce193a243c2f"},
+      "release": {"assetDigest": "sha256:2125b66f29d75016116cab31e82bac5aa505e9f2e94522333ea818af93d730ab", "sourceSha": "d488c0ab1abce08234422cbdaadfc9a70256d0d9"},
       "signer": {"issuer": "https://token.actions.githubusercontent.com", "subject": "https://github.com/snaraj/hospedajedonlolo.com/.github/workflows/release-publisher.yml@refs/heads/main"},
-      "workloadImage": "ghcr.io/snaraj/hospedajedonlolo-com:v0.1.7@sha256:877a28bffb5ad1a2d4781be27f083771716bcacdada697e0fdcc31bd1088d2df"
+      "workloadImage": "ghcr.io/snaraj/hospedajedonlolo-com:v0.1.8@sha256:3ec3909e8c485352810403a221db087eeb3bca2ba7b0658ead1f9e7509493053"
     },
     "lidersea-com": {
       "arm64Digest": "sha256:c88b8b8e86e2dc4da10f397ac642264f3f41b6b905d2c10197a3010cc20f9f72",
@@ -29,17 +29,17 @@
       "workloadImage": "ghcr.io/snaraj/lidersea-com:v0.1.49@sha256:b164155cc99b35348e3a4abbe4e532ea5d5d2e5d306c8362dc9adc8574a08460"
     },
     "naranjo-online": {
-      "arm64Digest": "sha256:8b5365800f4ca09773d81f4086ad6e5b0f54a10677baa77fa2480781fb2d32dd",
-      "chart": {"appVersion": "0.1.104", "name": "naranjo-online", "version": "0.1.104"},
-      "chartConfigDigest": "sha256:099ac89fa3f961cf6863f87f9346ab0e6e065bb4191033bda3cde82fd48b6965",
-      "chartLayerDigest": "sha256:ff6bd9318b906f8ecb155e3537a7bf79bcd8781ac0c6fbfaba96a64eda34af07",
+      "arm64Digest": "sha256:f52f0fcb51082b1beafe7ec049a0b256c11722a22099ad732a4ac3f166f82811",
+      "chart": {"appVersion": "0.1.105", "name": "naranjo-online", "version": "0.1.105"},
+      "chartConfigDigest": "sha256:280cc6457ecbebe1be8f0b8e0addc4eb454ac5791759a8dbb45050232df79962",
+      "chartLayerDigest": "sha256:e60ca610de23d99a07131ed32e0008aa18da3079b47f1909c58fb49a12fffecc",
       "chartRepository": "ghcr.io/snaraj/charts/naranjo-online",
-      "chartTag": "0.1.104",
-      "manifestDigest": "sha256:6145e478bb0bed4d491eb7db460ccd28ebcdd34fe61ae6058185668ad48e6ee4",
+      "chartTag": "0.1.105",
+      "manifestDigest": "sha256:c864c5594500def20f752dd9827621dc2c5e6c400a75175f59c752d59fca0b77",
       "matchingChartLayerCount": 1,
-      "release": {"assetDigest": "sha256:6911f6aa5c1f05b0ed1538f60f86c7dd13e2e5ceaacc357ec0fbfc149179ef7b", "sourceSha": "b18d00b3db4bc68b90e59b934d3408397aff41f5"},
+      "release": {"assetDigest": "sha256:e58bd45e9259c147e42d1fd3edc6d0537d5ed1e9fa3839642746248cfd6f6bb7", "sourceSha": "c1365bc5492f962e4321adfa7387824098bdeb03"},
       "signer": {"issuer": "https://token.actions.githubusercontent.com", "subject": "https://github.com/snaraj/naranjo.online/.github/workflows/release-publisher.yml@refs/heads/main"},
-      "workloadImage": "ghcr.io/snaraj/naranjo-online:v0.1.104@sha256:dc839f5287d6fddffb937ca134f1c3cfbfc2e065eaa3266284c3904f6defc6b3"
+      "workloadImage": "ghcr.io/snaraj/naranjo-online:v0.1.105@sha256:c6e1f2a706822f3e71766899dd55af1c1b64571f800d594b743d2caabe35c560"
     },
     "obsync": {
       "arm64Digest": "sha256:bd0df3261d4177983d043506c140d7610deab28827a8800ddf2c84a84dde93ba",
