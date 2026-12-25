@@ -65,16 +65,25 @@ def version(value):
     return tuple(map(int, value.split(".")))
 
 
+# Applications kept at the release they select, and why, so that one which cannot
+# go live yet does not stop the others. Deleting a line lifts its hold.
+HELD = {"lidersea-com": "releases from 0.1.50 need their media storage and values first"}
+
+
 def latest(selections, github):
     """The exact active inventory is required even for a read-only check."""
     require(set(selections) == set(validate.APPLICATIONS), "application inventory is not exact")
+    require(set(HELD) <= set(selections), "a held application is not active")
     result = {}
     for slug, selection in sorted(selections.items()):
-        release = github.api(f"repos/{selection.source_repository}/releases/latest")
+        selected = artifacts.github_release_tag(selection.source_repository, selection.version)
+        release = github.api(f"repos/{selection.source_repository}/releases/"
+                             + (f"tags/{selected}" if slug in HELD else "latest"))
         tag = release.get("tag_name", "")
         require(isinstance(tag, str), "latest tag is malformed")
         target = tag[1:] if tag.startswith("v") else tag
         require(version(target) >= version(selection.version), "latest release regressed")
+        require(slug not in HELD or target == selection.version, "a held application must keep its release")
         require(tag == artifacts.github_release_tag(selection.source_repository, target),
                 "latest tag does not match the publisher's versioned format")
         require(release.get("immutable") is True and release.get("draft") is False
@@ -82,7 +91,7 @@ def latest(selections, github):
                 and release["id"] > 0 and release.get("html_url") ==
                 f"https://github.com/{selection.source_repository}/releases/tag/{tag}",
                 "latest release is not an immutable final source release")
-        result[slug] = {"version": target, "releaseId": release["id"]}
+        result[slug] = {"version": target, "releaseId": release["id"], **({"held": HELD[slug]} if slug in HELD else {})}
     return result
 
 
@@ -338,7 +347,9 @@ def prepare_and_publish(destination: Path, root, run):
                 "published commit signature is not verified")
         body = (f"Update the declared application selections from independently acquired immutable releases.\n\n"
                 f"Base: `{base}`\nHead: `{head}`\n\n" +
-                "\n".join(f"- {slug}: `{target['version']}` (Release `{target['releaseId']}`)" for slug, target in sorted(targets.items())) +
+                "\n".join(f"- {slug}: `{target['version']}` (Release `{target['releaseId']}`)"
+                          + (f", held: {target['held']}" if "held" in target else "")
+                          for slug, target in sorted(targets.items())) +
                 "\n\nValidation: composition and tests, fresh artifact verification, signed commit and complete outgoing-history privacy/secret checks passed.\n\n"
                 "Only chart selection fields and the complete acquisition receipt change. Independent exact-head review, required hosted checks and coordinator Ready remain required; the owner alone merges. Repository selection is not live deployment evidence.\n")
         body_file = Path(temporary) / "body.md"

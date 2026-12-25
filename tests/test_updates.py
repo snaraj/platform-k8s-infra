@@ -42,6 +42,10 @@ class UpdatesTests(unittest.TestCase):
         self.root.mkdir()
         for relative in ("kubernetes", "policies", "docs/assurance"):
             shutil.copytree(ROOT / relative, self.root / relative)
+        # What is held today is a decision, not behaviour: each test sets its own.
+        holds = patch.dict(updates.HELD, clear=True)
+        holds.start()
+        self.addCleanup(holds.stop)
         self.selections, self.receipt = updates.validate.check(self.root)
         self.releases = release_fixtures(self.selections)
         self.github = Mock()
@@ -294,6 +298,46 @@ class UpdatesTests(unittest.TestCase):
         self.assertEqual(receipt["records"], self.records)
         self.assertEqual(selected["naranjo-online"].digest, self.records["naranjo-online"]["manifestDigest"])
         self.assertEqual(receipt["tools"], {"cosign": "3.1.4", "oras": "1.3.6"})
+
+    def test_a_held_application_keeps_its_release_while_the_others_move(self):
+        """One application that cannot go live yet must not stop the rest, and
+        deleting its hold must be enough to let it move."""
+        selection = self.selections["lidersea-com"]
+        kept = copy.deepcopy(self.releases[selection.source_repository])
+        kept_record = copy.deepcopy(self.records["lidersea-com"])
+        newest = self.github.api.side_effect
+        path = f"repos/{selection.source_repository}/releases/tags/{kept['tag_name']}"
+        self.github.api.side_effect = lambda asked: copy.deepcopy(kept) if asked == path else newest(asked)
+        self.advance("lidersea-com")
+        self.advance("naranjo-online")
+        source = "kubernetes/websites/{}/source.yaml".format
+        receipt = str(updates.validate.RECEIPT)
+
+        moved_record, self.records["lidersea-com"] = self.records["lidersea-com"], kept_record
+        with patch.dict(updates.HELD, {"lidersea-com": "waiting for storage"}):
+            status = updates.check_latest(self.root, self.github)
+            (files, _targets), _acquire = self.plan()
+        self.assertEqual(status["applications"]["lidersea-com"],
+                         {"selected": selection.version, "version": selection.version,
+                          "releaseId": kept["id"], "held": "waiting for storage"})
+        self.assertNotIn("lidersea-com", updates.drift_summary(status))
+        self.assertEqual(set(files), {source("naranjo-online"), receipt})
+        self.assertEqual(json.loads(files[receipt])["records"], self.records)
+
+        self.records["lidersea-com"] = moved_record
+        (files, _targets), _acquire = self.plan()
+        self.assertEqual(set(files), {source("lidersea-com"), source("naranjo-online"), receipt})
+
+    def test_a_hold_denies_another_release_or_an_application_that_is_not_active(self):
+        self.advance("lidersea-com")
+        with patch.dict(updates.HELD, {"lidersea-com": "waiting for storage"}), \
+                self.assertRaisesRegex(updates.Refused, "must keep its release"):
+            updates.check_latest(self.root, self.github)
+        self.github.api.reset_mock()
+        with patch.dict(updates.HELD, {"lidersea": "a mistyped name"}), \
+                self.assertRaisesRegex(updates.Refused, "is not active"):
+            updates.check_latest(self.root, self.github)
+        self.github.api.assert_not_called()
 
     def test_failed_acquisition_or_changed_selected_record_prevents_plan(self):
         with self.assertRaises(updates.artifacts.Refusal):
@@ -597,7 +641,7 @@ class ProposalFlowTests(unittest.TestCase):
                     return json.dumps({"id": updates.OWNER, "login": "snaraj"})
                 if path.startswith("users/snaraj/ssh_signing_keys"):
                     return json.dumps([{"key": public}])
-                if path.endswith("/releases/latest"):
+                if path.endswith("/releases/latest") or "/releases/tags/" in path:
                     calls["latest"] += 1
                     repo = path.split("/releases/")[0][6:]
                     release = copy.deepcopy(self.releases[repo])
@@ -757,6 +801,14 @@ class ProposalFlowTests(unittest.TestCase):
         self.assertNotIn("both", self.published_body)
         self.assertEqual([line.split(":")[0] for line in lines if line.startswith("- ")],
                          [f"- {slug}" for slug in sorted(updates.validate.APPLICATIONS)])
+
+    def test_the_generated_body_says_what_is_held_and_why(self):
+        with patch.dict(updates.HELD, {"lidersea-com": "waiting for storage"}):
+            self.exercise()
+        selection = self.selections["lidersea-com"]
+        release = self.releases[selection.source_repository]["id"]
+        self.assertEqual([line for line in self.published_body.splitlines() if "held" in line],
+                         [f"- lidersea-com: `{selection.version}` (Release `{release}`), held: waiting for storage"])
 
     def test_gate_failure_stops_before_signing(self):
         self.assertNotIn("commit", self.exercise("verify"))
