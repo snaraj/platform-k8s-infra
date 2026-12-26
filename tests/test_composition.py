@@ -213,6 +213,19 @@ class CompositionTests(unittest.TestCase):
         composition.check(self.root)
         return slug
 
+    def test_mpx_cannot_enter_composition_even_as_a_repinned_pending_application(self):
+        selections, receipt = composition.check(self.root)
+        self.assertNotIn("mpx", selections)
+        self.assertNotIn("mpx", receipt["records"])
+        for mapping in (composition.APPLICATIONS, composition.PENDING_APPLICATIONS,
+                        composition.NAMESPACES):
+            for entry in ({"mpx": "other"}, {"other": "MPX"}):
+                with self.subTest(entry=entry), patch.dict(mapping, entry):
+                    with self.assertRaisesRegex(ValueError, "MPX is offline only"):
+                        composition.check(self.root)
+        with self.assertRaisesRegex(ValueError, "MPX is offline only"):
+            self.pending_application("mpx")
+
     def test_the_two_maps_are_disjoint_and_the_boundary_covers_both(self):
         self.assertEqual(
             set(composition.APPLICATIONS) & set(composition.PENDING_APPLICATIONS), set()

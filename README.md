@@ -49,6 +49,15 @@ the acquisition receipt from public artifacts. Verification covers chart and
 image digests, publisher identities, provenance, immutable releases and
 protected source history.
 
+### MPX offline release input
+
+MPX uses a privately supplied, digest-pinned local ARM64 image. It has no
+entry in the active or pending applications, no manifests and no acquisition
+record here. [The MPX decision](docs/decisions/2026-12-25-mpx-static-release-input.md)
+defines an offline comparison of a proposed input with a separate library pin.
+`make check` exercises the comparison with synthetic data. A match cannot
+select a release or authorize deployment.
+
 ## Validate a change
 
 ```sh
