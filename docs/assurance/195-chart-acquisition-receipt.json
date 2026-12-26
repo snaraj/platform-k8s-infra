@@ -1,19 +1,19 @@
 {
   "chartLayerMediaType": "application/vnd.cncf.helm.chart.content.v1.tar+gzip",
-  "capturedDate": "2026-12-25",
+  "capturedDate": "2026-12-26",
   "records": {
     "hospedajedonlolo-com": {
-      "arm64Digest": "sha256:209d3523330bd2b1098d4339debecedbe626f22f71cf54c3842419cfc082e153",
-      "chart": {"appVersion": "0.1.8", "name": "hospedajedonlolo-com", "version": "0.1.8"},
-      "chartConfigDigest": "sha256:23e059d2e08815d2ed329c1f28c8f38d5a78240b90eb8bd66adcb103fea41939",
-      "chartLayerDigest": "sha256:c438ce89b6ca5d9442517801f6e47196d3d7a2053e0a2308707d2605ab75b162",
+      "arm64Digest": "sha256:c804f710deecb073de3b3c3554ac7eb5ca132633fd7a5681fe5cb6ee50211703",
+      "chart": {"appVersion": "0.1.9", "name": "hospedajedonlolo-com", "version": "0.1.9"},
+      "chartConfigDigest": "sha256:4fe58d9717430d09a43a2574c05285790e15e12ffdb6a4ff91aeac32b1b296c5",
+      "chartLayerDigest": "sha256:8f1711d9e25070985e649140977539595bc57d6057dd90b99296a19a6a7046c3",
       "chartRepository": "ghcr.io/snaraj/charts/hospedajedonlolo-com",
-      "chartTag": "0.1.8",
-      "manifestDigest": "sha256:1cd8ac003b354682904ff2bf219253dbb7c478af5450ddb0606906dd9e967260",
+      "chartTag": "0.1.9",
+      "manifestDigest": "sha256:ef5681062e4a4da09f9a30e6e3822956c6f261d890cc580b894cffb6f0d37edf",
       "matchingChartLayerCount": 1,
-      "release": {"assetDigest": "sha256:2125b66f29d75016116cab31e82bac5aa505e9f2e94522333ea818af93d730ab", "sourceSha": "d488c0ab1abce08234422cbdaadfc9a70256d0d9"},
+      "release": {"assetDigest": "sha256:b8cabc22dbe2a8cebb8882ebad00feb86a0ba0d040950e22646e6945fa9d7e04", "sourceSha": "6352a80338b32da891aee6c996b205be85a6f710"},
       "signer": {"issuer": "https://token.actions.githubusercontent.com", "subject": "https://github.com/snaraj/hospedajedonlolo.com/.github/workflows/release-publisher.yml@refs/heads/main"},
-      "workloadImage": "ghcr.io/snaraj/hospedajedonlolo-com:v0.1.8@sha256:3ec3909e8c485352810403a221db087eeb3bca2ba7b0658ead1f9e7509493053"
+      "workloadImage": "ghcr.io/snaraj/hospedajedonlolo-com:v0.1.9@sha256:91a6cc06e9a8ac69ee97fb3f91743a0319efc79171dec40609a9014da5a507ff"
     },
     "lidersea-com": {
       "arm64Digest": "sha256:c88b8b8e86e2dc4da10f397ac642264f3f41b6b905d2c10197a3010cc20f9f72",
