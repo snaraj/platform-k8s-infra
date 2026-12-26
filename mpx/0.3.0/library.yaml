@@ -1,0 +1,89 @@
+---
+# Source: mpx/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-mpx
+  namespace: "mpx"
+  annotations:
+    mpx.local/version: "0.3.0"
+  labels:
+    app.kubernetes.io/name: mpx
+    app.kubernetes.io/instance: "library"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mpx
+      app.kubernetes.io/instance: "library"
+  template:
+    metadata:
+      annotations:
+        mpx.local/version: "0.3.0"
+      labels:
+        app.kubernetes.io/name: mpx
+        app.kubernetes.io/instance: "library"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mpx
+          image: "localhost/mpx@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          imagePullPolicy: Never
+          workingDir: /app
+          command: ["/app/mpx"]
+          env:
+            - name: TMPDIR
+              value: /tmp
+            - name: HOME
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+              ephemeral-storage: 768Mi
+          readinessProbe:
+            exec:
+              command: ["/app/mpx", "health"]
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/mpx
+            - name: media
+              mountPath: /var/lib/mpx/media
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: mpx-catalog
+        - name: media
+          persistentVolumeClaim:
+            claimName: mpx-media
+            readOnly: true
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

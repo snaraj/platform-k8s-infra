@@ -1,5 +1,9 @@
 # Threat-model decision for MPX release inputs
 
+The [Deployment-only decision](2026-12-25-mpx-deployment-only.md) supersedes
+the directory exclusion below only for two static inputs. The comparison,
+chart exclusions and private evidence requirements still apply.
+
 Proposed on 2026-12-25 for independent security review. This change admits
 only an offline comparison of two small JSON documents.
 

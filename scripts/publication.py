@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Scan every outgoing commit and file without printing private input."""
 import argparse
+import importlib.util
 import ipaddress
 import json
 import os
@@ -12,6 +13,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("mpx_bundle", ROOT / "scripts/mpx_bundle.py")
+mpx_bundle = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mpx_bundle)
 REPOSITORY = "snaraj/platform-k8s-infra"
 REPOSITORY_ID = "1358883107"
 OID = re.compile(r"[0-9a-f]{40}")
@@ -123,6 +127,9 @@ def content(payload):
 
 
 def path_allowed(path):
+    # Only the reviewed static files, independent of the chart allowlist.
+    if path in mpx_bundle.FILES:
+        return
     parts = PurePosixPath(path).parts
     if not parts or any(part in {".", ".."} for part in parts) or PurePosixPath(path).is_absolute():
         raise Denied("path", "invalid publication path")
@@ -133,10 +140,12 @@ def path_allowed(path):
 def snapshot(commit, root=ROOT):
     entries = git("ls-tree", "-rz", "--full-tree", commit, root=root).split(b"\0")
     total = 0
+    bundle = set()
     for entry in filter(None, entries):
         header, name = entry.split(b"\t", 1)
         mode, kind, oid = header.decode("ascii").split()
-        path_allowed(name.decode("utf-8"))
+        path = name.decode("utf-8")
+        path_allowed(path)
         if mode not in {"100644", "100755"} or kind != "blob":
             raise Denied("path", "non-ordinary publication file")
         size = int(git("cat-file", "-s", oid, root=root))
@@ -145,7 +154,14 @@ def snapshot(commit, root=ROOT):
         total += size
         if total > MAX_TREE:
             raise Denied("size", "oversized tree")
-        content(git("cat-file", "blob", oid, root=root))
+        payload = git("cat-file", "blob", oid, root=root)
+        content(payload)
+        if path in mpx_bundle.FILES:
+            if mode != "100644" or not mpx_bundle.matches(path, payload):
+                raise Denied("content", "unreviewed MPX file in history")
+            bundle.add(path)
+    if bundle != mpx_bundle.FILES:
+        raise Denied("path", "incomplete MPX bundle in history")
 
 
 def history(base, head, root=ROOT):
@@ -179,6 +195,10 @@ def history(base, head, root=ROOT):
 
 
 def working_tree(root=ROOT):
+    try:
+        mpx_bundle.check(root)
+    except (OSError, ValueError):
+        raise Denied("content", "unreviewed MPX working tree") from None
     # Scan untracked files too. Git internals are not publication inputs.
     listing = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", root=root)
     for name in filter(None, listing.split(b"\0")):
