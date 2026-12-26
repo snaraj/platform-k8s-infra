@@ -12,7 +12,7 @@ proving the prerequisites, which is the sequence §6 states.
 
 The contribution contract requires a new reviewed threat-model decision for
 "adding a workload or expanding a trust boundary". This is that decision for
-`obsync`, a personal live-sync server for the owner's notes, composed into
+`obsync`, a single-account notes synchronization server, composed into
 namespace `obsidian`.
 
 ## 1. What is being admitted, and what is not
@@ -50,19 +50,16 @@ Still not admitted, and each is a separate later decision:
 
 ## 2. Trust posture
 
-The contract records that "workloads are currently trusted and owner-operated",
-and this one does not change that: the server runs the owner's own notes for the
-owner's own devices, and no other principal has an account on it. It is a larger
-workload than the two websites rather than a differently trusted one.
+A single operator uses one account across enrolled devices.
+The existing rule that "workloads are currently trusted and owner-operated"
+still applies. The larger storage requirement does not extend trust.
 
-Three properties keep it inside the existing posture rather than widening it:
+Three controls enforce that boundary:
 
 - **The server is blind to content.** Vault data is encrypted on the device
   before it is sent, so a compromise of the server, its volumes, or a backup of
-  either yields ciphertext. That is a property of the application, asserted by
-  its own repository's tests, and this repository does not restate it as a
-  guarantee it cannot check — it is recorded here because it is why a personal
-  notes corpus on a homelab node is an acceptable risk at all.
+  either yields ciphertext. The application tests cover that property. The
+  composition checks here cannot verify client-side encryption.
 - **The server authenticates every device itself.** Nothing in the transport is
   treated by the application as an authentication result.
 - **The namespace is a separate policy and quota boundary**, with its own
@@ -71,8 +68,7 @@ Three properties keep it inside the existing posture rather than widening it:
 
 ## 3. Transport: private, with no public entry point
 
-This workload is NOT public content. Its dashboard is an administrative surface
-and its API is what the owner's devices speak. It is therefore reached over a
+The administrative dashboard and device API require a
 **private Cloudflare Tunnel route, from WARP-enrolled devices only** — no public
 hostname, no public DNS record, no proxied CNAME, and no Access application in
 front of a public origin. A device that is not enrolled has no endpoint to
@@ -94,8 +90,7 @@ either place fails closed but totally:
 - `edge.mode: none`. The alternative makes the server REQUIRE Cloudflare's
   connecting-address and request-id headers on every request. Those are set by
   the HTTP edge on a public hostname path, which a private route never
-  traverses, so that value would refuse every request from the owner's own
-  device.
+  traverses. Enabling it would reject all requests from enrolled devices.
 - `trustedProxyCidrs: []`. Empty is the strict setting: the server then
   believes only its peer's address, never a forwarded one.
 
@@ -376,8 +371,8 @@ was never implementable: the extent-evidence collector it depends on, and the
 mechanism that would keep the backing file's allocation from being discarded,
 were never implemented in `snaraj/platform`, and the node's filesystem cannot
 hold a fully allocated backing file of the declared size beside the obligations
-it already carries. The owner ruled on 2026-09-20 that this workload's storage
-remains the physical `local-pie-ssd` profile the two websites already use.
+it already carries. The 2026-09-20 decision retains the physical
+`local-pie-ssd` profile used by both websites.
 
 **2. What this workload binds to.** Two static local PersistentVolumes, created
 by the operator out of band and pre-bound to these exact claims by `claimRef`,
@@ -388,9 +383,8 @@ of its own rather than a consequence of the class move. That number is an
 APPLICATION ADMISSION BUDGET, not a filesystem reservation and not a hard
 quota: a local volume ADVERTISES capacity on a filesystem it shares with other
 data, and what bounds what the Pod may write is the claim guarantee together
-with the capacity the server is told. Buying an enforced reservation is exactly
-what the reserved-file profile existed for, and giving that up is what this
-decision costs.
+with the capacity the server is told. This profile cannot enforce the file
+reservation that the reserved-file profile was designed to provide.
 
 **3. This is an INITIAL binding, not a migration.** When readiness was promoted
 no PersistentVolumeClaim and no HelmRelease existed in the `obsidian` namespace:

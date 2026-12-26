@@ -56,10 +56,8 @@ Not admitted, and each is a separate later decision:
 
 ## 2. Trust posture
 
-The contract records that "workloads are currently trusted and owner-operated",
-and this one does not change that. The owner operates the site and defines all
-of its content; no other principal has an account, because there are no
-accounts.
+The site serves operator-managed content without user accounts.
+The rule that "workloads are currently trusted and owner-operated" applies.
 
 It is public, like naranjo.online and lidersea.com, and admits the same class of
 untrusted principal those two admit — an anonymous visitor reading static
@@ -158,10 +156,10 @@ asserted for a repository that has published nothing.
 - Plain HTTP between the connector and the site inside the namespace's
   default-deny boundary, as for every site (§3).
 - The video. The platform kept public video a `NO-GO` (its ADR 0006 and
-  safety invariant 13), so v0.1.1 answers 404 for the film. On 2026-11-02 the
-  owner decided to lift that boundary for this one file, accepting the risk
-  (snaraj/platform#432). Site v0.1.2 serves the film from its verified
-  volume, so visitors receive it only once a later reviewed change here
+  safety invariant 13), so v0.1.1 answers 404 for the film. The 2026-11-02
+  exception applies to this file alone (snaraj/platform#432). Site v0.1.2
+  serves the film from its verified volume. Visitors receive it only once
+  a later reviewed change here
   selects v0.1.2 or a successor. The edge provider's self-serve terms let it
   limit sites that serve video without its paid video products; that would
   limit delivery, never charge, and the answer is selecting a release that
