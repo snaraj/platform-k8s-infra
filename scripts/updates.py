@@ -351,7 +351,11 @@ def prepare_and_publish(destination: Path, root, run):
                           + (f", held: {target['held']}" if "held" in target else "")
                           for slug, target in sorted(targets.items())) +
                 "\n\nValidation: composition and tests, fresh artifact verification, signed commit and complete outgoing-history privacy/secret checks passed.\n\n"
-                "Only chart selection fields and the complete acquisition receipt change. Independent exact-head review, required hosted checks and coordinator Ready remain required; the owner alone merges. Repository selection is not live deployment evidence.\n")
+                "Only chart selection fields and the complete acquisition receipt change. "
+                "Repository selection is not live deployment evidence.\n\n"
+                "Only the owner or an owner-directed designated agent may merge the exact reviewed SHA under AGENTS.md. "
+                "Independent approval, all required checks, coordinator Ready and a current protected main base are mandatory. "
+                "The proposer stops at Draft.\n")
         body_file = Path(temporary) / "body.md"
         body_file.write_text(body)
         url = run(["gh", "pr", "create", "--repo", REPOSITORY, "--base", "main", "--head", branch,

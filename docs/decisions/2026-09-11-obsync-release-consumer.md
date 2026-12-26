@@ -52,7 +52,7 @@ and device acceptance gates. The composition receipt continues to record the
 verified chart/image and release-evidence digest; its format is unchanged.
 
 No workload version, digest or acquisition receipt changes with this repair.
-After independent review and owner merge, generate future application updates
-from the protected helper using the normal signed Draft procedure. A revert
-stops compatibility with future bare-tag releases; it does not alter any
-selected or running application.
+After independent approval and [protected merge](../../AGENTS.md#authority-and-publication),
+generate future application updates from the protected helper using the
+normal signed Draft procedure. A revert stops compatibility with future
+bare-tag releases and leaves selected and running applications unchanged.

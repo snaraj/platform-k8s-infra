@@ -7,11 +7,24 @@ prerequisites, controller authority, Git sources, reconciliation and recovery.
 
 ## Authority and publication
 
-- The owner alone merges or pushes `main`, creates tags, rewrites history or
-  deletes remote refs. Agents author signed changes on isolated task branches.
-- Open agent-authored PRs as Draft. A distinct reviewer inspects the exact head;
-  an independent coordinator may mark Ready after checks and findings pass.
-  Ready never grants merge authority.
+- Only the owner or a designated agent acting at the owner's direction for
+  this work may merge a PR here. Use the existing trusted workstation
+  workflow and the owner's GitHub session. The owner can direct that workflow
+  from a paired phone. Authorship, pairing or session access alone grants no
+  authority. Repository protections cannot prove the device or delegation.
+- Author signed changes on isolated task branches and open agent-authored PRs
+  as Draft. Never review or approve your own change. A distinct reviewer must
+  approve the exact head. An independent coordinator may mark Ready only after
+  checks pass and findings are resolved. Ready alone never authorizes a merge.
+- Immediately before merging, verify the PR targets protected `main`, contains
+  its current tip and is Ready. Confirm the head still matches the independently
+  approved SHA, no findings remain open and all required checks passed for
+  that head. Require the reviewed SHA as a condition of the merge request.
+  Stop on any mismatch, missing evidence or bypass.
+  A changed head requires fresh review, checks and Ready verification.
+- Only the owner may push directly to `main`, force-push, rewrite history,
+  manage tags or releases, or delete remote refs. Merge authority grants no
+  other access or operations. Never bypass repository protections.
 - A behind PR is re-cut on current `main`: a fresh branch and replacement PR,
   never a rebase or force-push of a published branch. A re-cut needs a fresh
   exact-head review; patch equality may narrow that review's scope to the
