@@ -48,7 +48,7 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   annotations:
-    platform.snaraj.dev/chart-release: "0.1.8"
+    platform.snaraj.dev/chart-release: "0.1.9"
   name: hospedajedonlolo-com-chart
   namespace: hospedajedonlolo-com
 spec:
@@ -57,7 +57,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    digest: sha256:1cd8ac003b354682904ff2bf219253dbb7c478af5450ddb0606906dd9e967260
+    digest: sha256:ef5681062e4a4da09f9a30e6e3822956c6f261d890cc580b894cffb6f0d37edf
   timeout: 60s
   url: oci://ghcr.io/snaraj/charts/hospedajedonlolo-com
   verify:
