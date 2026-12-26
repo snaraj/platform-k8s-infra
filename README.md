@@ -12,9 +12,11 @@ repositories.
 | Application sources | Application code, image builds, Helm charts and signed releases |
 
 The security model is a public configuration repository for a private,
-single-owner homelab running trusted workloads. Only the owner merges protected
-changes. Flux reads Git anonymously; selected OCI artifacts are digest-bound
-and verified against each application's exact publisher identity.
+single-owner homelab running trusted workloads. Only the owner or a designated
+agent acting at the owner's direction may merge through the existing owner
+session under the [merge rules](AGENTS.md#authority-and-publication).
+Flux reads Git anonymously. Selected OCI artifacts are digest-bound and
+verified against each application's exact publisher identity.
 
 ## Application composition
 
@@ -105,8 +107,8 @@ exploit reachability or replace advisory review.
 Dependabot checks GitHub Actions updates every day at 07:31 UTC, including
 weekends. CodeQL's paired actions are grouped for both version and security
 updates. Proposals still need the repository's normal validation, independent
-review and owner merge. GitHub's advisory-driven security updates are separate
-from the scheduled version checks.
+approval, Ready coordination and protected PR merge. GitHub's advisory-driven
+security updates are separate from the scheduled version checks.
 
 ## Propose application updates
 
@@ -136,8 +138,9 @@ provisions credentials nor changes Git configuration. Origin must name this
 repository and have no explicit push URL; the command supplies exactly one SSH
 push URL for that invocation.
 
-The result is one signed Draft PR. A distinct reviewer, successful required CI
-and an independent Ready coordinator remain mandatory; only the owner merges.
+The result is one signed Draft PR. The helper stops there. Independent
+approval of the exact head, successful required checks, an independent Ready
+coordinator and a current protected base remain mandatory for merge.
 A repository-local lock serializes proposal writers. An open proposal containing
 current `main` blocks another; one cut from an older `main` is STALE, and
 `propose` names it and exits 3 so the caller closes it and proposes again.

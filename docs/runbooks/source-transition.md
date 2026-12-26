@@ -12,8 +12,9 @@ existing reconciler and its ownership intact.
 - Validate the candidate composition and freshly verify its acquisition
   receipt. Required hosted checks and independent review must pass at the
   exact candidate revision.
-- Verify repository protections, owner-only merge authority and anonymous Git
-  reads. No Git write credential or cluster credential belongs here.
+- Verify repository protections, anonymous Git reads and the
+  [merge rules](../../AGENTS.md#authority-and-publication) for this repository.
+  No Git write credential or cluster credential belongs here.
 - Confirm that namespaces, RBAC, controller authority and recovery remain in
   platform. Preserve the complete application publisher and artifact identity.
 
@@ -22,8 +23,9 @@ existing reconciler and its ownership intact.
 1. Prepare a platform PR changing the existing source configuration. Compare
    the source and destination application manifests; a source-only move must
    preserve their bytes and paths.
-2. Review the source change and its rollback before the owner merges it. Do
-   not create parallel reconcilers or broaden controller permissions.
+2. Review the source change and its rollback under the platform repository's
+   own merge rules. This repository grants no authority there. Do not create
+   parallel reconcilers or broaden controller permissions.
 3. Observe the source revision, both application reconciler conditions,
    selected artifacts and workload health against the approved change.
 4. Verify the relevant namespace and network controls and public application

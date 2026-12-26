@@ -798,6 +798,11 @@ class ProposalFlowTests(unittest.TestCase):
     def test_real_signed_candidate_reaches_only_draft_after_every_gate(self):
         steps = self.exercise()
         self.assertEqual(steps, ["worktree", "check", "verify", "commit", "signature", "publication", "push", "draft", "readback"])
+        self.assertEqual(self.published_body.splitlines()[-1], (
+            "Only the owner or an owner-directed designated agent may merge the exact reviewed SHA under AGENTS.md. "
+            "Independent approval, all required checks, coordinator Ready and a current protected main base are mandatory. "
+            "The proposer stops at Draft."
+        ))
 
     def test_the_generated_body_names_the_declared_set_not_a_count(self):
         """The first line no longer hard-codes "both": three applications are declared (issue #17)."""
