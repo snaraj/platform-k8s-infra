@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ class Repository(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.git("init", "-b", "main")
+        shutil.copytree(publication.ROOT / "mpx", self.root / "mpx")
         self.base = self.commit("initial")
 
     def git(self, *args):
@@ -39,6 +41,40 @@ class Repository(unittest.TestCase):
 
 
 class PublicationTests(Repository):
+    def test_only_the_two_static_mpx_pairs_are_publishable(self):
+        for version in ("0.3.0", "0.4.0"):
+            for name in ("library.yaml", "kustomization.yaml"):
+                publication.path_allowed(f"mpx/{version}/{name}")
+        for path in ("mpx/kustomization.yaml", "mpx/0.4.0/policy.yaml", "mpx/0.3.0/library.yml",
+                     "mpx/0.5.0/library.yaml", "mpx/latest/library.yaml", "mpx/0.4.0/./library.yaml",
+                     "kubernetes/websites/mpx/source.yaml"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "unexpected publication"):
+                publication.path_allowed(path)
+
+    def test_mpx_selection_in_an_intermediate_commit_is_refused(self):
+        path = self.root / "mpx/0.4.0/library.yaml"
+        public = path.read_bytes()
+        path.write_bytes(public.replace(b"0" * 64, b"a" * 64))
+        with self.assertRaisesRegex(ValueError, "MPX working tree"):
+            publication.working_tree(self.root)
+        self.commit("substitute a synthetic digest")
+        path.write_bytes(public)
+        head = self.commit("restore sentinel")
+        publication.snapshot(head, self.root)
+        with self.assertRaisesRegex(ValueError, "MPX file in history"):
+            publication.history(self.base, head, self.root)
+
+    def test_mpx_publication_checks_git_modes_and_completeness(self):
+        path = self.root / "mpx/0.3.0/kustomization.yaml"
+        self.git("update-index", "--chmod=+x", str(path))
+        self.git("commit", "-m", "change file mode")
+        with self.assertRaisesRegex(ValueError, "MPX file in history"):
+            publication.snapshot("HEAD", self.root)
+        path.unlink()
+        head = self.commit("remove a required input")
+        with self.assertRaisesRegex(ValueError, "incomplete MPX"):
+            publication.snapshot(head, self.root)
+
     def test_valid_closed_tree_and_linear_range_pass(self):
         (self.root / "README.md").write_text("Public configuration.\n")
         head = self.commit("add public configuration")

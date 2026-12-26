@@ -40,7 +40,7 @@ class UpdatesTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve() / "source"
         self.root.mkdir()
-        for relative in ("kubernetes", "policies", "docs/assurance"):
+        for relative in ("kubernetes", "policies", "docs/assurance", "mpx"):
             shutil.copytree(ROOT / relative, self.root / relative)
         # What is held today is a decision, not behaviour: each test sets its own.
         holds = patch.dict(updates.HELD, clear=True)
@@ -447,6 +447,12 @@ class UpdatesTests(unittest.TestCase):
         for relative, payload in files.items():
             (self.root / relative).write_bytes(payload)
         updates.verify_delta(self.root, base, files)
+        for relative in ("mpx/0.4.0/library.yaml", "mpx/0.3.0/kustomization.yaml"):
+            path = self.root / relative
+            path.write_bytes(path.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "unexpected paths"):
+                updates.verify_delta(self.root, base, {**files, relative: path.read_bytes()})
+            git("restore", relative)
         path = self.root / "kubernetes/websites/naranjo-online/default-deny.yaml"
         path.write_text(path.read_text() + "\n# extra\n")
         with self.assertRaisesRegex(ValueError, "unexpected paths"):

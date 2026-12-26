@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -20,7 +21,7 @@ class CompositionTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        for relative in ("kubernetes", "policies", "docs/assurance"):
+        for relative in ("kubernetes", "policies", "docs/assurance", "mpx"):
             shutil.copytree(ROOT / relative, self.root / relative)
 
     def receipt(self):
@@ -213,6 +214,110 @@ class CompositionTests(unittest.TestCase):
         composition.check(self.root)
         return slug
 
+    def test_mpx_public_bundles_differ_only_in_two_version_annotations(self):
+        composition.check(self.root)
+        base = self.root / "mpx"
+        self.assertEqual({p.name for p in base.iterdir()}, {"0.3.0", "0.4.0"})
+        for version in ("0.3.0", "0.4.0"):
+            directory = base / version
+            self.assertEqual({p.name for p in directory.iterdir()}, {"library.yaml", "kustomization.yaml"})
+            self.assertEqual((directory / "kustomization.yaml").read_bytes(),
+                             b"apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n"
+                             b"resources:\n  - library.yaml\n")
+            manifest = (directory / "library.yaml").read_bytes()
+            self.assertTrue(manifest.startswith(b"---\n# Source: mpx/templates/deployment.yaml\n"
+                                                b"apiVersion: apps/v1\nkind: Deployment\n"))
+            self.assertEqual(manifest.count(b"---\n"), 1)
+            self.assertEqual(manifest.count(b'image: "localhost/mpx@sha256:' + b"0" * 64 + b'"\n'), 1)
+            self.assertIn(b"imagePullPolicy: Never\n", manifest)
+            self.assertNotIn(b"NetworkPolicy", manifest)
+            self.assertEqual(manifest.count(f'mpx.local/version: "{version}"'.encode()), 2)
+        forward = (base / "0.4.0/library.yaml").read_bytes()
+        self.assertEqual(forward.replace(b'mpx.local/version: "0.4.0"', b'mpx.local/version: "0.3.0"'),
+                         (base / "0.3.0/library.yaml").read_bytes())
+
+    def test_mpx_checks_exact_bytes_in_both_directions(self):
+        for version in ("0.3.0", "0.4.0"):
+            directory = self.root / "mpx" / version
+            deployment = directory / "library.yaml"
+            kustomization = directory / "kustomization.yaml"
+            original, local = deployment.read_bytes(), kustomization.read_bytes()
+            for path, changed in (
+                (deployment, original.replace(b"0" * 64, b"a" * 64)),
+                (deployment, original.replace(b"Never", b"Always")),
+                (deployment, original.replace(b"replicas: 1", b"replicas: 2")),
+                (deployment, original + b"---\nkind: NetworkPolicy\n"),
+                (deployment, original.rstrip()),
+                (kustomization, local + b"  - other.yaml\n"),
+                (kustomization, local + b"images: []\n"),
+                (kustomization, local.replace(b"library.yaml", b"../library.yaml")),
+                (kustomization, local.replace(b"\n", b"\r\n")),
+            ):
+                with self.subTest(version=version, name=path.name):
+                    before = path.read_bytes()
+                    self.assertNotEqual(before, changed)
+                    path.write_bytes(changed)
+                    with self.assertRaisesRegex(ValueError, "reviewed bytes"):
+                        composition.check(self.root)
+                    path.write_bytes(before)
+        composition.check(self.root)
+
+    def test_mpx_excludes_other_releases_extra_entries_and_missing_inputs(self):
+        root = self.root / "mpx"
+        for relative in ("0.5.0", "latest", "0.3.0/nested", "0.4.0/.hidden"):
+            entry = root / relative
+            entry.mkdir()
+            with self.assertRaisesRegex(ValueError, "MPX directory"):
+                composition.check(self.root)
+            entry.rmdir()
+        for relative in ("kustomization.yaml", "0.4.0/policy.yaml", "0.3.0/.env"):
+            extra = root / relative
+            extra.touch()
+            with self.assertRaisesRegex(ValueError, "MPX directory"):
+                composition.check(self.root)
+            extra.unlink()
+        for relative in ("0.3.0", "0.4.0/library.yaml", "0.3.0/kustomization.yaml"):
+            entry = root / relative
+            saved = entry.rename(self.root / "saved")
+            with self.assertRaisesRegex(ValueError, "MPX directory"):
+                composition.check(self.root)
+            saved.rename(entry)
+
+    def test_mpx_refuses_symlinks_even_to_identical_inputs(self):
+        for relative in ("mpx", "mpx/0.3.0", "mpx/0.4.0", "mpx/0.4.0/library.yaml",
+                         "mpx/0.3.0/kustomization.yaml"):
+            with self.subTest(relative=relative):
+                path = self.root / relative
+                target = path.rename(self.root / "target")
+                path.symlink_to(target)
+                try:
+                    with self.assertRaisesRegex(ValueError, "MPX"):
+                        composition.check(self.root)
+                finally:
+                    path.unlink()
+                    target.rename(path)
+
+    def test_mpx_refuses_wrong_types_before_reading(self):
+        path = self.root / "mpx/0.3.0/library.yaml"
+        path.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, "non-executable MPX"):
+            composition.check(self.root)
+        path.unlink()
+        path.mkdir()
+        with self.assertRaisesRegex(ValueError, "non-executable MPX"):
+            composition.check(self.root)
+        path.rmdir()
+        os.mkfifo(path)
+        original = Path.read_bytes
+
+        def guarded_read(candidate):
+            self.assertNotEqual(candidate, path, "opened FIFO")
+            return original(candidate)
+
+        with patch.object(Path, "read_bytes", guarded_read):
+            with self.assertRaisesRegex(ValueError, "non-executable MPX"):
+                composition.check(self.root)
+
     def test_mpx_cannot_enter_composition_even_as_a_repinned_pending_application(self):
         selections, receipt = composition.check(self.root)
         self.assertNotIn("mpx", selections)
@@ -221,9 +326,9 @@ class CompositionTests(unittest.TestCase):
                         composition.NAMESPACES):
             for entry in ({"mpx": "other"}, {"other": "MPX"}):
                 with self.subTest(entry=entry), patch.dict(mapping, entry):
-                    with self.assertRaisesRegex(ValueError, "MPX is offline only"):
+                    with self.assertRaisesRegex(ValueError, "outside the chart inventory"):
                         composition.check(self.root)
-        with self.assertRaisesRegex(ValueError, "MPX is offline only"):
+        with self.assertRaisesRegex(ValueError, "outside the chart inventory"):
             self.pending_application("mpx")
 
     def test_the_two_maps_are_disjoint_and_the_boundary_covers_both(self):

@@ -27,7 +27,7 @@ prerequisites, controller authority, Git sources, reconciliation and recovery.
 
 ## Application boundary
 
-- Only application directories declared in two exact maps in
+- Only chart application directories declared in two exact maps in
   `scripts/validate.py`, never a pattern, may contribute manifests; each holds
   one default-deny NetworkPolicy, OCIRepository and HelmRelease. `APPLICATIONS`
   is the ACTIVE set, with published releases, acquired artifacts and a receipt
@@ -36,9 +36,17 @@ prerequisites, controller authority, Git sources, reconciliation and recovery.
   sentinel digest, release suspended and not ready, no receipt record, no
   proposal writing its paths. Promotion moves an entry between the maps with its
   receipt record in one reviewed change; no place is reserved.
+- The only static exception is the existing MPX Deployment. Keep exactly
+  `mpx/0.4.0/` and `mpx/0.3.0/`, each with its reviewed zero-digest
+  `library.yaml` and single-resource `kustomization.yaml`. Keep MPX out of
+  both chart maps, acquisition receipts and automated proposals. No public
+  selection, overlay, controller identity, grant or policy goes in this tree.
+  A new version or byte change requires a reviewed threat-model decision,
+  exact checks and independent security review.
 - Preserve the complete application source/chart/image/publisher identity.
   Select immutable digests and independently verify acquisition evidence.
-- Default-deny policies move with application composition. Namespace creation,
+- Default-deny policies move with chart composition. MPX requires independent
+  default deny before any private selection. Namespace creation,
   RBAC, controller installation and reconciliation definitions stay in platform.
 - Never add credentials to Git or give Flux a Git credential or write access.
 - Reject public Kubernetes entry points, host networking, storage activation,

@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("application_artifacts", ROOT / "scripts/artifacts.py")
 artifacts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(artifacts)
+spec = importlib.util.spec_from_file_location("mpx_bundle", ROOT / "scripts/mpx_bundle.py")
+mpx_bundle = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mpx_bundle)
 
 # ACTIVE applications: slug -> application repository. Each one has a published
 # release, an acquired artifact and an exact record in the acquisition receipt,
@@ -557,15 +560,16 @@ def obsync_storage_profile_errors(spec_lines: list[tuple[int, str]]) -> None:
 
 def check(root: Path = ROOT) -> tuple[dict, dict]:
     """Validate inventory, all fixed manifest fields and receipt bindings."""
+    mpx_bundle.check(root)
     shapes = json.loads(read_file(root, Path("policies/manifest-shapes.json")), object_pairs_hook=unique_object)
     inventory = {**APPLICATIONS, **PENDING_APPLICATIONS}
     if set(APPLICATIONS) & set(PENDING_APPLICATIONS):
         raise ValueError("an application cannot be active and pending at once")
     # Even a suspended source would assert a chart and publisher for MPX.
-    # Keep the offline input outside both maps, including renamed slugs.
+    # Keep the static Deployment outside both maps, including renamed slugs.
     if any(name.casefold() == "mpx" for name in
            (*inventory, *inventory.values(), *NAMESPACES, *NAMESPACES.values())):
-        raise ValueError("MPX is offline only")
+        raise ValueError("MPX is outside the chart inventory")
     expected = {f"kubernetes/websites/{slug}/{name}" for slug in inventory for name in FILES}
     if set(shapes) != expected:
         raise ValueError("manifest shape policy has an unexpected file set")
