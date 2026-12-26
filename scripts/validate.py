@@ -561,6 +561,11 @@ def check(root: Path = ROOT) -> tuple[dict, dict]:
     inventory = {**APPLICATIONS, **PENDING_APPLICATIONS}
     if set(APPLICATIONS) & set(PENDING_APPLICATIONS):
         raise ValueError("an application cannot be active and pending at once")
+    # Even a suspended source would assert a chart and publisher for MPX.
+    # Keep the offline input outside both maps, including renamed slugs.
+    if any(name.casefold() == "mpx" for name in
+           (*inventory, *inventory.values(), *NAMESPACES, *NAMESPACES.values())):
+        raise ValueError("MPX is offline only")
     expected = {f"kubernetes/websites/{slug}/{name}" for slug in inventory for name in FILES}
     if set(shapes) != expected:
         raise ValueError("manifest shape policy has an unexpected file set")

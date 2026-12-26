@@ -579,7 +579,7 @@ class UpdatesTests(unittest.TestCase):
         # The pending site is admitted by its slug alone: its repository name,
         # a stem and a suffixed copy are each a different directory.
         updates.publication.path_allowed("kubernetes/websites/hospedajedonlolo-com/release.yaml")
-        for undeclared in ("undeclared", "obsync-staging", "naranjo-online-copy",
+        for undeclared in ("undeclared", "mpx", "obsync-staging", "naranjo-online-copy",
                            "hospedajedonlolo.com", "hospedajedonlolo", "hospedajedonlolo-com-copy"):
             with self.subTest(directory=undeclared):
                 with self.assertRaisesRegex(ValueError, "unexpected publication file"):
