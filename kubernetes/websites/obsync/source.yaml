@@ -53,7 +53,7 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   annotations:
-    platform.snaraj.dev/chart-release: "1.1.12"
+    platform.snaraj.dev/chart-release: "1.1.13"
   name: obsync-chart
   namespace: obsidian
 spec:
@@ -62,7 +62,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    digest: sha256:a2e972c5e86a491afa653cb55486634287250ca778ea20256bd34a05cfaf6c02
+    digest: sha256:4f2dbd32455bca1619aee81ec6bcee7ec1744fffa11c6a90932ef0a9d5629c7e
   timeout: 60s
   url: oci://ghcr.io/snaraj/charts/obsync
   verify:
