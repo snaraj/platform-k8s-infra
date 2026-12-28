@@ -1,10 +1,21 @@
+<div align="center">
+
 # Application delivery with GitOps
 
-This repository selects the application releases a Kubernetes cluster should
-run. Each selection ties a source revision to a signed Helm chart and
-container image. A reviewer can follow that chain from the
-[application manifests](kubernetes/websites/) to the
-[acquisition receipt](docs/assurance/195-chart-acquisition-receipt.json).
+Select signed application releases for Kubernetes and trace each one back to its source.
+
+**[Application manifests](kubernetes/websites/)** · [Acquisition receipt](docs/assurance/195-chart-acquisition-receipt.json) · [Validation](#validate-a-change) · [Rollback](#operation)
+
+</div>
+
+```mermaid
+flowchart TD
+    A[Application source] --> B[Signed chart and image]
+    B --> C{Release verified?}
+    C -->|Yes| D[Select immutable digests]
+    C -->|Pending| E[Keep release suspended]
+    D --> F[Platform can reconcile selection]
+```
 
 ## Application composition
 
